@@ -1,0 +1,68 @@
+@tailwind base
+@tailwind components
+@tailwind utilities
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;0,9..40,900;1,9..40,100&display=swap')
+@import url('https://fonts.googleapis.com/css2?family=Itim&display=swap')
+
+:root
+  color: #484848
+  font-family: 'DM Sans', sans-serif
+
+#navbar 
+  .dark-mode
+    background: #da1b1b
+    color: white
+
+nav
+  transition-duration: 200ms
+
+  a
+    text-align: center
+    text-transform: uppercase
+    border-radius: 10rem
+    padding: 0.7rem 2rem
+    font-size: 0.8rem
+    border: 1px solid #48484800
+    font-weight: bold
+
+    &:hover
+      background: transparent
+      color: #484848
+      border: 1px solid #48484888
+
+    &.active
+      background: #2C9CBF
+      color: white
+
+.sign-out
+  color: #AE0000
+  border: 1px solid #AE0000
+
+  &:hover
+    background: #AE0000
+    color: #EAFAE5
+
+.itim
+  font-family: 'Itim', cursive
+
+.formCommission form div table
+  width: 700px
+
+  tbody
+    display: block
+    height: 233px
+    
+    overflow-y: scroll
+    overflow-x: hidden
+
+  ::-webkit-scrollbar 
+    display: none
+
+  thead, tbody tr
+    display: table
+    width: 700px
+    table-layout: fixed
+  
+  thead
+    table-layout: auto
+    padding-right: 10px

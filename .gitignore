@@ -1,0 +1,20 @@
+# Node
+node_modules/
+npm-debug.log*
+yarn-error.log*
+bun.lockb
+
+# Build
+dist/
+build/
+
+# Env
+.env
+.env.*
+
+# Docker
+**/docker/postgres/data/
+
+# OS
+.DS_Store
+Thumbs.db

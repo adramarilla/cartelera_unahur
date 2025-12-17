@@ -1,0 +1,111 @@
+version: '3.9'
+
+services:
+
+  db:
+    image: postgres:15-alpine
+    ports:
+      - "5432:5432"
+    environment:
+      - POSTGRES_DB=cartelera
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=picateclasUnahur
+    volumes:
+      - ./docker/postgres/data:/var/lib/postgresql/data
+      - ./docker/postgres/init:/docker-entrypoint-initdb.d/
+    networks:
+      - database-network
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:latest
+    restart: always
+    dns:
+      - 10.9.8.5
+    environment:
+      - KEYCLOAK_ADMIN=admin
+      - KEYCLOAK_ADMIN_PASSWORD=admin1234
+      - KC_DB=postgres
+      - KC_DB_URL_HOST=db
+      - KC_DB_USERNAME=postgres
+      - KC_DB_PASSWORD=picateclasUnahur
+      - KC_HOSTNAME=keycloak.local
+      - KC_HOSTNAME_STRICT_HTTPS=false
+      - KC_HTTP_ENABLED=true
+      - KC_PROXY=edge
+      - KC_HOSTNAME_STRICT=false
+      - KC_HTTPS_REQUIRED=none
+    volumes:
+      - ./keycloak/init:/opt/keycloak/data/import
+      - ./keycloak/themes:/opt/keycloak/themes
+    depends_on:
+      - db
+    ports:
+      - 8080:8080
+      - 8443:8443
+    command: start-dev
+            --import-realm
+    networks:
+      - database-network
+
+  app:
+    build:
+       context: ../BulletinBoardServer-develop
+       dockerfile: Dockerfile
+    ports:
+      - "4000:4000"
+      - "1234:1234"
+    dns:
+      - 10.9.8.5
+    environment:
+      - DATABASE_HOST=db  #Host de la base de datos.
+      - DATABASE_PORT=5432  #Puerto de la base de datos.
+      - DATABASE_NAME=cartelera #Nombre de la base de datos.
+      - DATABASE_USER=postgres #Usuario de la base de datos.
+      - DATABASE_PASSWORD=picateclasUnahur #Contraseña de la base de datos.
+      - KEYCLOAK_URL=http://keycloak.local
+      - KEYCLOAK_REALM=cartelera
+      - KEYCLOAK_CLIENT_ID=cartelera-back
+      - HOST=http://api.cartelera.local #Host de la api.
+      - KEYCLOAK_CLIENT_SECRET=w2A5QTkbC04lYw7iI2DiTquDIF9XI0T9
+      - PORT=4000 #Puerto de la api.
+    command: sh -c "sleep 10 && npm run db:migrate:prod && node dist/main"
+    depends_on:
+      - db
+      - keycloak
+    volumes:
+      - ./assets:/usr/src/app/dist/assets #Ruta para persistir archivos. (Cambiar solo lado derecho).
+    networks:
+      - database-network
+
+  front:
+    build:
+       context: ../BulletinBoardClient-develop
+       dockerfile: Dockerfile
+       args:
+         REACT_APP_WEBSOCKET_HOST: http://api.cartelera.local
+         REACT_APP_API: http://api.cartelera.local
+         REACT_APP_PORT: 4000
+         REACT_APP_WEBSOCKET_PORT: 1234
+    dns:
+      - 10.9.8.5
+    ports:
+      - "80:80"
+    depends_on:
+      - app
+    networks:
+      - database-network
+
+  cartelera:
+    build:
+       context: ../JQueryBulletinBoard-main
+       dockerfile: dockerfile
+    ports:
+      - 3000:3000
+    depends_on:
+      - app
+    networks:
+      - database-network
+
+networks:
+  database-network:
+    driver: bridge
