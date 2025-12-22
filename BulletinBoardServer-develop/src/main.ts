@@ -33,9 +33,9 @@ async function bootstrap() {
       'http://keycloak.local',
       'http://localhost',
       'http://localhost:80',
-       'http://10.9.8.8:80',
+      'http://10.9.8.10:80',
       'http://localhost:3000',
-      'http://10.9.8.8:3000'
+      'http://10.9.8.10:3000'
     ],
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization'],

@@ -66,7 +66,7 @@ services:
       - KEYCLOAK_REALM=cartelera
       - KEYCLOAK_CLIENT_ID=cartelera-back
       - HOST=http://api.cartelera.local #Host de la api.
-      - KEYCLOAK_CLIENT_SECRET=w2A5QTkbC04lYw7iI2DiTquDIF9XI0T9
+      - KEYCLOAK_CLIENT_SECRET=UC0S8hKnHL1UW5tSVU3jNhhIaPvhQgZq
       - PORT=4000 #Puerto de la api.
     command: sh -c "sleep 10 && npm run db:migrate:prod && node dist/main"
     depends_on:
